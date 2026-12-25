@@ -13,7 +13,7 @@ import functools
 import re
 from typing import NamedTuple
 
-from jennings.opcodes import ILLEGAL_OPCODES, OPCODES
+from cloudchaymber.isa import ILLEGAL_OPCODES, OPCODES
 from lark import Lark, Token, Transformer, Tree, exceptions
 
 from unitracker_grammar import expr
