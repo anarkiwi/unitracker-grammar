@@ -100,6 +100,13 @@ def _bound(value, bag: dict):
     return value
 
 
+def _instantiate(call, templates, kind, bind):
+    if call.name not in templates:
+        raise CanonicalError(f"{call}: {call.name} is no {kind} template")
+    params, body = templates[call.name]
+    return bind(body, _call(call, params))
+
+
 def _instruments(doc: Document) -> Document:
     """``doc`` with each distinct call of an instrument template a named instrument, the next
     free ``iK`` in reading order."""
@@ -108,10 +115,7 @@ def _instruments(doc: Document) -> Document:
     names, made = {}, []
 
     def instance(call: Call) -> Instrument:
-        if call.name not in templates:
-            raise CanonicalError(f"{call}: {call.name} is no instrument template")
-        params, body = templates[call.name]
-        return _bound(body, _call(call, params))
+        return _instantiate(call, templates, "instrument", _bound)
 
     named = [
         (k, instance(v) if isinstance(v, Call) else v)
@@ -235,10 +239,7 @@ def _phrases(doc: Document) -> Document:
 
     def visit(value, site):
         if site == "phrase" and isinstance(value, Call):
-            if value.name not in templates:
-                raise CanonicalError(f"{value}: {value.name} is no phrase template")
-            params, body = templates[value.name]
-            return _phrase(body, _call(value, params))
+            return _instantiate(value, templates, "phrase", _phrase)
         return value
 
     def played(node):
