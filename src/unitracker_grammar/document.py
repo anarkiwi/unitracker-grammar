@@ -187,6 +187,14 @@ def _definitions(kind: str):
     return method
 
 
+def _pairs(children):
+    return tuple(zip(map(str, children[::2]), children[1::2]))
+
+
+def _loop_index(last):
+    return int(last) if isinstance(last, Token) and last.type == "INT" else None
+
+
 class _ToModel(Transformer):
     """The parse tree of ``canonical.lark`` to a Document; each method the rule of its name."""
 
@@ -304,7 +312,7 @@ class _ToModel(Transformer):
 
     @staticmethod
     def tables(children):
-        return ("tables", tuple(zip(map(str, children[::2]), children[1::2])))
+        return ("tables", _pairs(children))
 
     @staticmethod
     def intlist(children):
@@ -312,7 +320,7 @@ class _ToModel(Transformer):
 
     @staticmethod
     def def_mod(children):
-        return ("mods", tuple(zip(map(str, children[::2]), children[1::2])))
+        return ("mods", _pairs(children))
 
     @staticmethod
     def init(children):
@@ -339,8 +347,7 @@ class _ToModel(Transformer):
 
     @staticmethod
     def voice(children):
-        last = children[-1]
-        loop = int(last) if last.type == "INT" else None
+        loop = _loop_index(children[-1])
         return Voice(tuple(c for c in children if not isinstance(c, Token)), loop)
 
     @staticmethod
@@ -385,9 +392,8 @@ class _ToModel(Transformer):
 
     @staticmethod
     def program(children):
-        last = children[-1]
-        loop = int(last) if isinstance(last, Token) and last.type == "INT" else None
-        return Program(tuple(c for c in children if isinstance(c, Row)), loop)
+        rows = tuple(child for child in children if isinstance(child, Row))
+        return Program(rows, _loop_index(children[-1]))
 
     @staticmethod
     def modulation(children):

@@ -136,6 +136,10 @@ def base(key: str) -> str:
     return key.rpartition(".")[2]
 
 
+def _first(pairs, key, default):
+    return next((v for k, v in pairs if k == key), default)
+
+
 def _ordered(pairs, order: list) -> tuple:
     """``pairs`` in the grammar's key order, a key's repeats as given."""
     pairs = _pairs(pairs)
@@ -173,7 +177,7 @@ class Row(_Node):
 
     def get(self, key, default=None):
         """The value of ``key``, its first if repeated."""
-        return next((v for k, v in self.keys if k == key), default)
+        return _first(self.keys, key, default)
 
 
 @dataclass(frozen=True)
@@ -198,7 +202,7 @@ class Instrument(_Node):
 
     def get(self, key, default=None):
         """The value of field ``key``, its first if repeated."""
-        return next((v for k, v in self.fields if k == key), default)
+        return _first(self.fields, key, default)
 
 
 @dataclass(frozen=True)

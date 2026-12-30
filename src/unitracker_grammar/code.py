@@ -13,7 +13,7 @@ import functools
 import re
 from typing import NamedTuple
 
-from cloudchaymber.isa import ILLEGAL_OPCODES, OPCODES
+from deity_informant_6502.isa import ILLEGAL_OPCODES, OPCODES
 from lark import Lark, Token, Transformer, Tree, exceptions
 
 from unitracker_grammar import expr
@@ -274,24 +274,20 @@ def canonical(text: str) -> str:
     return printed(read(text))
 
 
+def _operands(statements, kind):
+    return (s.operand for s in statements if isinstance(s, Op) and isinstance(s.operand, kind))
+
+
 def params(statements) -> tuple[str, ...]:
     """The parameters a routine reads, its immediates' names, in first-use order."""
     return tuple(
-        dict.fromkeys(
-            s.operand.value
-            for s in statements
-            if isinstance(s, Op) and isinstance(s.operand, Imm) and isinstance(s.operand.value, str)
-        )
+        dict.fromkeys(imm.value for imm in _operands(statements, Imm) if isinstance(imm.value, str))
     )
 
 
 def symbols(statements) -> tuple[str, ...]:
     """The memory symbols a routine names, in first-use order."""
-    return tuple(
-        dict.fromkeys(
-            s.operand.symbol for s in statements if isinstance(s, Op) and isinstance(s.operand, Mem)
-        )
-    )
+    return tuple(dict.fromkeys(mem.symbol for mem in _operands(statements, Mem)))
 
 
 STATE_RULES = frozenset(f"state_{cell}" for cell in CELLS)
