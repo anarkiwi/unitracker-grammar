@@ -1,8 +1,10 @@
 """The note table: ``F(k)``, the SID frequency word of format note ``k`` at a clock, rounded
 to the nearest word."""
 
-PAL_HZ = 985248
-NTSC_HZ = 1022727
+from retrochipmap.c64 import NTSC, PAL
+
+PAL_HZ = PAL.clock_hz
+NTSC_HZ = NTSC.clock_hz
 A4 = 57
 A4_HZ = 440
 WORD = 1 << 16
